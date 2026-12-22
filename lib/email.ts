@@ -66,7 +66,7 @@ ${link ? `<tr><td style="padding:24px 28px 0"><a href="${esc(link)}" style="disp
 <tr><td style="padding:20px 28px 28px;font-size:14px;line-height:1.5;color:#66625a">${outro}</td></tr>
 </table></td></tr></table></body></html>`;
 
-export async function sendConfirmation(bookingId: string) {
+export async function sendConfirmation(bookingId: string, attempt = "") {
   const b = await loadBooking("id", bookingId);
   if (!b || b.booking_status !== "confirmed") return false;
   const link = `${site.url}/booking/${b.access_token}`;
@@ -84,7 +84,7 @@ export async function sendConfirmation(bookingId: string) {
     `You're in: ${b.event.title} (${b.booking_reference})`,
     page(rows, `${esc(b.attendee_name)}, you have ${b.seats === 1 ? "a seat" : `${b.seats} seats`}. See you at the film, and for everything after it.`, outro, link),
     `You're in, ${b.attendee_name}.\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nYour booking: ${link}\n\n${outro}`,
-    `confirm-${b.id}`,
+    `confirm-${b.id}${attempt}`,
   );
 }
 

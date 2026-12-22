@@ -205,6 +205,9 @@ begin
   if exists (select 1 from public.payments where booking_id = b.id and id <> p.id and payment_status = 'paid') then
     -- This was a second payment; the booking itself still stands on the first.
     if p_done then update public.bookings set needs_attention = false, attention_reason = null where id = b.id; end if;
+  elsif p_done and exists (select 1 from public.payments where booking_id = b.id and id <> p.id
+      and payment_status in ('refund_due', 'refund_pending')) then
+    null; -- More money is still owed, so the booking stays open for follow-up.
   else
     update public.bookings set
       payment_status = case when p_done then 'refunded'::public.payment_status else 'refund_pending' end,
@@ -261,6 +264,17 @@ begin
   delete from public.webhook_events where received_at < now() - interval '90 days';
   return jsonb_build_object('expired_holds', v_holds, 'completed_events', v_done);
 end $$;
+
+-- When a booking becomes owed a refund, so does the payment behind it.
+create function public.bookings_after_payment_status() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.payments set payment_status = 'refund_due' where booking_id = new.id and payment_status = 'paid';
+  return null;
+end $$;
+create trigger after_payment_status after update of payment_status on public.bookings
+  for each row when (old.payment_status = 'paid' and new.payment_status = 'refund_due')
+  execute function public.bookings_after_payment_status();
 
 -- Admin actions. They run as the signed-in person and check the role themselves.
 
@@ -362,3 +376,13 @@ begin
     attention_reason = case when p_flag then coalesce(attention_reason, 'Marked for follow-up.') end
     where id = p_booking;
 end $$;
+
+create function public.admin_event_counts()
+returns table (event_id uuid, confirmed int, held int, pending int, refunds_due int)
+language sql stable security definer set search_path = '' as $$
+  select e.id, public.confirmed_seats(e.id), public.held_seats(e.id),
+    (select count(*)::int from public.bookings b where b.event_id = e.id and b.booking_status = 'pending_payment'),
+    (select count(*)::int from public.payments p join public.bookings b on b.id = p.booking_id
+      where b.event_id = e.id and p.payment_status = 'refund_due')
+  from public.events e where public.is_admin();
+$$;

@@ -85,7 +85,7 @@ create policy "admins read audit log" on public.audit_log for select to authenti
 grant execute on function
   public.admin_cancel_booking(uuid, text), public.admin_reconcile_payment(uuid, text, text),
   public.admin_honour_late_payment(uuid), public.admin_record_manual_refund(uuid, text),
-  public.admin_annotate_booking(uuid, boolean, text) to authenticated;
+  public.admin_annotate_booking(uuid, boolean, text), public.admin_event_counts() to authenticated;
 
 -- Storage: untouched uploads stay private; web copies are served from a public bucket that
 -- only the server writes to.

@@ -33,12 +33,12 @@ export const createOrder = (amount: number, receipt: string, notes: Record<strin
 export const fetchPayment = (id: string) => call<RazorpayPayment>(`/payments/${encodeURIComponent(id)}`);
 export const capturePayment = (p: RazorpayPayment) =>
   call<RazorpayPayment>(`/payments/${encodeURIComponent(p.id)}/capture`, { amount: p.amount, currency: p.currency });
-export const refundPayment = (id: string, amount: number) =>
+export const refundPayment = (id: string, amount: number, previousRefund: string | null) =>
   call<{ id: string; status: "pending" | "processed" | "failed" }>(
     `/payments/${encodeURIComponent(id)}/refund`,
     { amount, speed: "normal" },
     // Pressing the button twice cannot refund twice.
-    { "X-Refund-Idempotency": `refund-${id}` },
+    { "X-Refund-Idempotency": `refund-${id}${previousRefund ? `-after-${previousRefund}` : ""}`.replace(/[^\w-]/g, "") },
   );
 
 function sameSignature(message: string, secret: string, given: string) {

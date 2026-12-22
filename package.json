@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:db": "node --test tests/db.test.mjs",
+    "admin:create": "node --env-file=.env.local scripts/create-admin.mjs",
+    "seed:sample": "node --env-file=.env.local scripts/seed-sample.mjs",
+    "test:e2e": "node --test tests/e2e.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -26,7 +31,11 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "pg": "^8.23.1",
+    "playwright": "^1.63.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

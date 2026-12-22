@@ -1,26 +1,229 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-paper: #eceae4;
+  --color-card: #fbfaf7;
+  --color-ink: #1b1a18;
+  --color-grey: #66625a;
+  --color-line: #c9c5bb;
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-type: var(--font-courier), "Courier New", monospace;
+  --shadow-print: 0 1px 1px rgb(27 26 24 / 0.18), 0 10px 22px -10px rgb(27 26 24 / 0.42);
 }
 
+/* Inline, so a screening can change the accent for just its own part of a page. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --accent: #2f45d8;
+  --accent-ink: #ffffff;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  img {
+    max-width: 100%;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Type. One family pulled to its extremes: narrow and heavy for titles, wide for the name. */
+@utility display {
+  font-weight: 850;
+  font-stretch: 62%;
+  line-height: 0.88;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+@utility wide {
+  font-weight: 850;
+  font-stretch: 125%;
+  letter-spacing: -0.045em;
+}
+@utility typed {
+  font-family: var(--font-type);
+  letter-spacing: -0.02em;
+}
+@utility gutter {
+  padding-inline: var(--gutter);
+}
+@utility link {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+  &:hover {
+    text-decoration-thickness: 0.2em;
+  }
+}
+
+/* Paper grain over the public pages. A small tile, so it costs nothing to scroll. */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: url("/grain.png");
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+}
+
+/* Things stuck into the scrapbook */
+.print {
+  background: var(--color-card);
+  padding: 0.55rem;
+  box-shadow: var(--shadow-print);
+}
+.tape {
+  position: relative;
+}
+.tape::after {
+  content: "";
+  position: absolute;
+  top: -0.8rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.6rem;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgb(233 221 170 / 0.78);
+  box-shadow: 0 1px 2px rgb(27 26 24 / 0.16);
+  clip-path: polygon(0 0, 3% 18%, 0 36%, 3% 54%, 0 72%, 3% 100%, 97% 100%, 100% 82%, 97% 64%, 100% 46%, 97% 28%, 100% 0);
+}
+.receipt {
+  --z: 9px;
+  background: var(--color-card);
+  padding: calc(1.5rem + var(--z)) 1.5rem;
+  filter: drop-shadow(0 8px 12px rgb(27 26 24 / 0.22));
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) 51% repeat-x;
+}
+.clipping {
+  background: #dedbd0;
+  padding: 1.75rem;
+  clip-path: polygon(0 1.2%, 22% 0, 48% 0.9%, 77% 0.1%, 100% 1.4%, 99.2% 34%, 100% 63%, 99% 99%, 71% 100%, 43% 98.9%, 17% 100%, 0.8% 98.7%, 0 61%, 1% 29%);
+}
+.ticket {
+  --hole: 13px;
+  background: var(--color-card);
+  mask:
+    radial-gradient(circle var(--hole) at 0 var(--tear), #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle var(--hole) at 100% var(--tear), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.sprockets {
+  height: 1.6rem;
+  background: repeating-linear-gradient(90deg, transparent 0 0.55rem, var(--color-paper) 0.55rem 1.35rem, transparent 1.35rem 1.9rem) center / auto 0.75rem repeat-x, var(--color-ink);
+}
+
+.lift {
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), rotate 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (hover: hover) {
+  a:hover > .lift,
+  a:hover .lift,
+  button:hover > .lift {
+    transform: translateY(-6px);
+    rotate: 0deg;
+  }
+}
+
+/* Buttons and fields */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6rem 1.35rem;
+  background: var(--color-ink);
+  color: var(--color-card);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transition: background-color 150ms, color 150ms;
+}
+.btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn-quiet {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.75rem;
+  background: #fff;
+  color: var(--color-ink);
+  border: 1.5px solid var(--color-ink);
+  font-size: 1rem;
+}
+.field[aria-invalid="true"] {
+  border-color: #b3261e;
+  box-shadow: 0 0 0 1px #b3261e;
+}
+
+/* Scroll reveal, only where the browser can do it without script */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+  @keyframes settle {
+    from {
+      translate: 0 2.5rem;
+      rotate: 1.5deg;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+::view-transition-group(.poster) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+dialog::backdrop {
+  background: rgb(20 19 17 / 0.94);
 }

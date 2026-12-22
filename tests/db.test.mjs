@@ -123,6 +123,18 @@ test("a second payment on one order is recorded for refund and the booking stand
   assert.deepEqual([b.booking_status, b.payment_status, b.needs_attention], ["confirmed", "paid", false]);
 });
 
+test("cancelling a twice-paid booking owes both payments, and closes only when both are back", async () => {
+  const e = await event();
+  const h = await held(e.slug, 1);
+  await pay(h, "pay_a" + h.booking_id); await pay(h, "pay_b" + h.booking_id);
+  await q("update events set status='cancelled' where id=$1", [e.id]);
+  assert.equal((await q("select count(*)::int n from payments where booking_id=$1 and payment_status='refund_due'", [h.booking_id]))[0].n, 2);
+  await q("select record_refund($1,'rfnd_a',true)", ["pay_a" + h.booking_id]);
+  assert.equal((await booking(h)).payment_status, "refund_due");
+  await q("select record_refund($1,'rfnd_b',true)", ["pay_b" + h.booking_id]);
+  assert.equal((await booking(h)).payment_status, "refunded");
+});
+
 test("wrong amount is not confirmed", async () => {
   const e = await event();
   const h = await held(e.slug, 2);
