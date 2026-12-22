@@ -121,8 +121,9 @@
   padding: calc(1.5rem + var(--z)) 1.5rem;
   filter: drop-shadow(0 8px 12px rgb(27 26 24 / 0.22));
   mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--z)) 51% repeat-x,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) 51% repeat-x;
+    linear-gradient(#000 0 0) 50% 50% / 100% calc(100% - 2 * var(--z) + 1px) no-repeat,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--z)) var(--z) repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) var(--z) repeat-x;
 }
 .clipping {
   background: #dedbd0;
